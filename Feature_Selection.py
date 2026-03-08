@@ -27,3 +27,15 @@ def load_space_delimited_dataset(path: str | Path) -> Dataset:
         raise ValueError(f"dataset is empty: {path}")
 
     return labels, rows
+
+
+def majority_label_accuracy(labels: Sequence[float]) -> float:
+    counts = Counter(labels)
+    return max(counts.values()) / len(labels)
+
+def format_feature_set(features: Sequence[int]) -> str:
+    return "{" + ",".join(str(feature) for feature in features) + "}"
+
+def format_accuracy_percent(accuracy: float) -> str:
+    return f"{accuracy * 100:.1f}%"
+
