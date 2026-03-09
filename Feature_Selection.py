@@ -39,3 +39,56 @@ def format_feature_set(features: Sequence[int]) -> str:
 def format_accuracy_percent(accuracy: float) -> str:
     return f"{accuracy * 100:.1f}%"
 
+
+class NearestNeighborEvaluator:
+    def __init__(self, labels: Sequence[float], rows: Sequence[Sequence[float]]) -> None:
+        self.labels = list(labels)
+        self.rows = [list(row) for row in rows]
+        self.instance_count = len(self.rows)
+        self.feature_count = len(self.rows[0])
+        self._cache: Dict[Tuple[int, ...], float] = {}
+
+    def accuracy_for(self, features: Sequence[int]) -> float:
+        key = tuple(sorted(features))
+        cached = self._cache.get(key)
+        if cached is not None:
+            return cached
+
+        if not features:
+            accuracy = majority_label_accuracy(self.labels)
+            self._cache[key] = accuracy
+            return accuracy
+
+        feature_offsets = [feature - 1 for feature in features]
+        correct = 0
+        labels = self.labels
+        rows = self.rows
+        instance_count = self.instance_count
+
+        for test_index in range(instance_count):
+            test_row = rows[test_index]
+            nearest_label = None
+            nearest_distance = float("inf")
+
+            for train_index in range(instance_count):
+                if train_index == test_index:
+                    continue
+
+                train_row = rows[train_index]
+                distance = 0.0
+
+                for feature_offset in feature_offsets:
+                    delta = test_row[feature_offset] - train_row[feature_offset]
+                    distance += delta * delta
+
+                if distance < nearest_distance:
+                    nearest_distance = distance
+                    nearest_label = labels[train_index]
+
+            if nearest_label == labels[test_index]:
+                correct += 1
+
+        accuracy = correct / instance_count
+        self._cache[key] = accuracy
+        return accuracy
+
