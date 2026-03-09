@@ -216,3 +216,27 @@ def evaluate_specific_subset(path: str | Path, features: Iterable[int]) -> float
     labels, rows = load_space_delimited_dataset(path)
     evaluator = NearestNeighborEvaluator(labels, rows)
     return evaluator.accuracy_for(list(features))
+
+
+def interactive_main() -> None:
+    print("Welcome to Bertie Woosters Feature Selection Algorithm.")
+    filename = input("Type in the name of the file to test: ").strip()
+    print("\nType the number of the algorithm you want to run.\n")
+    print("   1)   Forward Selection")
+    print("   2)   Backward Elimination\n")
+    selection = input().strip()
+
+    labels, rows = load_space_delimited_dataset(filename)
+    evaluator = NearestNeighborEvaluator(labels, rows)
+
+    print()
+    print_dataset_summary(evaluator)
+
+    if selection == "1":
+        run_forward_selection(evaluator)
+    elif selection == "2":
+        run_backward_elimination(evaluator)
+    else:
+        raise SystemExit(f"unknown selection: {selection}")
+
+
