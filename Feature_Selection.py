@@ -159,3 +159,56 @@ def run_forward_selection(evaluator: NearestNeighborEvaluator) -> Tuple[List[int
 
     return best_overall_features, best_overall_accuracy, history
 
+def run_backward_elimination(evaluator: NearestNeighborEvaluator) -> Tuple[List[int], float, List[Tuple[List[int], float]]]:
+    current_features = list(range(1, evaluator.feature_count + 1))
+    starting_accuracy = evaluator.accuracy_for(current_features)
+
+    print(
+        "Running nearest neighbor with all "
+        f"{evaluator.feature_count} features, using \"leaving-one-out\" evaluation, "
+        f"I get an accuracy of {format_accuracy_percent(starting_accuracy)}\n"
+    )
+    print("Beginning search.\n")
+
+    best_overall_features = current_features[:]
+    best_overall_accuracy = starting_accuracy
+    history: List[Tuple[List[int], float]] = [(current_features[:], starting_accuracy)]
+
+    while len(current_features) > 1:
+        best_level_features: List[int] = []
+        best_level_accuracy = -1.0
+
+        for candidate in current_features:
+            candidate_features = [feature for feature in current_features if feature != candidate]
+            candidate_accuracy = evaluator.accuracy_for(candidate_features)
+            print(
+                f"   Using feature(s) {format_feature_set(candidate_features)} "
+                f"accuracy is {format_accuracy_percent(candidate_accuracy)}"
+            )
+
+            if candidate_accuracy > best_level_accuracy:
+                best_level_accuracy = candidate_accuracy
+                best_level_features = candidate_features
+
+        current_features = best_level_features
+        history.append((current_features[:], best_level_accuracy))
+
+        if best_level_accuracy > best_overall_accuracy:
+            best_overall_accuracy = best_level_accuracy
+            best_overall_features = current_features[:]
+        else:
+            print("\n(Warning, Accuracy has decreased! Continuing search in case of local maxima)")
+
+        print(
+            f"Feature set {format_feature_set(current_features)} was best, "
+            f"accuracy is {format_accuracy_percent(best_level_accuracy)}\n"
+        )
+
+    print(
+        "Finished search!! The best feature subset is "
+        f"{format_feature_set(best_overall_features)}, which has an accuracy of "
+        f"{format_accuracy_percent(best_overall_accuracy)}"
+    )
+
+    return best_overall_features, best_overall_accuracy, history
+
