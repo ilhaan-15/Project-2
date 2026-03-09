@@ -92,3 +92,10 @@ class NearestNeighborEvaluator:
         self._cache[key] = accuracy
         return accuracy
 
+def print_dataset_summary(evaluator: NearestNeighborEvaluator) -> None:
+
+    print(
+        f"This dataset has {evaluator.feature_count} features "
+        f"(not including the class attribute), with {evaluator.instance_count} instances.\n"
+
+    )
