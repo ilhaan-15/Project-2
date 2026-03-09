@@ -212,3 +212,7 @@ def run_backward_elimination(evaluator: NearestNeighborEvaluator) -> Tuple[List[
 
     return best_overall_features, best_overall_accuracy, history
 
+def evaluate_specific_subset(path: str | Path, features: Iterable[int]) -> float:
+    labels, rows = load_space_delimited_dataset(path)
+    evaluator = NearestNeighborEvaluator(labels, rows)
+    return evaluator.accuracy_for(list(features))
