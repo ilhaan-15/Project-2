@@ -81,3 +81,12 @@ def write_assignment_dataset(labels: Sequence[int], rows: Sequence[Sequence[floa
             handle.write("".join(f"{value:16.7e}" for value in values))
             handle.write("\n")
 
+
+def write_feature_map() -> None:
+    with FEATURE_MAP.open("w", encoding="ascii") as handle:
+        for index, name in enumerate(FEATURE_NAMES, start=1):
+            handle.write(f"{index}: {name}\n")
+
+def feature_name(feature_number: int) -> str:
+    return FEATURE_NAMES[feature_number - 1]
+
