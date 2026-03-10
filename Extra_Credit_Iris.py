@@ -90,3 +90,21 @@ def write_feature_map() -> None:
 def feature_name(feature_number: int) -> str:
     return FEATURE_NAMES[feature_number - 1]
 
+
+def write_history(history: Sequence[Tuple[List[int], float]]) -> None:
+    with HISTORY_OUTPUT.open("w", encoding="ascii", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["step", "feature_set", "accuracy", "new_feature", "new_feature_name"])
+        previous_set: List[int] = []
+        for step, (feature_set, accuracy) in enumerate(history, start=1):
+            new_feature = next(feature for feature in feature_set if feature not in previous_set)
+            writer.writerow(
+                [
+                    step,
+                    "{" + ",".join(str(feature) for feature in feature_set) + "}",
+                    f"{accuracy:.6f}",
+                    new_feature,
+                    feature_name(new_feature),
+                ]
+            )
+            previous_set = feature_set
