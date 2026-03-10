@@ -38,3 +38,21 @@ CLASS_TO_LABEL = {
     "Iris-versicolor": 2,
     "Iris-virginica": 3,
 }
+
+def load_raw_iris() -> Tuple[List[int], List[List[float]]]:
+    labels: List[int] = []
+    rows: List[List[float]] = []
+
+    with RAW_DATA.open("r", encoding="ascii") as handle:
+        reader = csv.reader(handle)
+        for record in reader:
+            if not record:
+                continue
+
+            features = [float(value) for value in record[:4]]
+            label = CLASS_TO_LABEL[record[4]]
+            labels.append(label)
+            rows.append(features)
+
+    return labels, rows
+
