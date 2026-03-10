@@ -73,3 +73,11 @@ def z_normalize(rows: Sequence[Sequence[float]]) -> List[List[float]]:
 
     return normalized_rows
 
+
+def write_assignment_dataset(labels: Sequence[int], rows: Sequence[Sequence[float]]) -> None:
+    with NORMALIZED_DATA.open("w", encoding="ascii") as handle:
+        for label, row in zip(labels, rows):
+            values = [float(label)] + list(row)
+            handle.write("".join(f"{value:16.7e}" for value in values))
+            handle.write("\n")
+
