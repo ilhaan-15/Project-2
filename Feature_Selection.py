@@ -240,3 +240,24 @@ def interactive_main() -> None:
         raise SystemExit(f"unknown selection: {selection}")
 
 
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Feature selection with 1-NN and leave-one-out validation.")
+    parser.add_argument("--file", help="Dataset file to load.")
+    parser.add_argument(
+        "--algorithm",
+        choices=["forward", "backward"],
+        help="Search algorithm to run. Omit to use interactive mode.",
+    )
+    parser.add_argument(
+        "--evaluate",
+        nargs="+",
+        type=int,
+        help="Evaluate a specific 1-based feature subset and print raw accuracy.",
+    )
+    return parser
+
+
+
+
+
+
