@@ -257,6 +257,29 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def main() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
+
+    if args.file and args.evaluate:
+        accuracy = evaluate_specific_subset(args.file, args.evaluate)
+        print(f"{accuracy:.6f}")
+        return
+
+    if args.file and args.algorithm:
+        labels, rows = load_space_delimited_dataset(args.file)
+        evaluator = NearestNeighborEvaluator(labels, rows)
+        print_dataset_summary(evaluator)
+
+        if args.algorithm == "forward":
+            run_forward_selection(evaluator)
+        else:
+            run_backward_elimination(evaluator)
+        return
+
+    interactive_main()
+    
+
 
 
 
