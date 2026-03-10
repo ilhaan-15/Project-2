@@ -56,3 +56,20 @@ def load_raw_iris() -> Tuple[List[int], List[List[float]]]:
 
     return labels, rows
 
+def z_normalize(rows: Sequence[Sequence[float]]) -> List[List[float]]:
+    column_count = len(rows[0])
+    columns = [[row[index] for row in rows] for index in range(column_count)]
+    means = [statistics.fmean(column) for column in columns]
+    stdevs = [statistics.stdev(column) for column in columns]
+
+    normalized_rows: List[List[float]] = []
+    for row in rows:
+        normalized_rows.append(
+            [
+                (value - means[index]) / stdevs[index]
+                for index, value in enumerate(row)
+            ]
+        )
+
+    return normalized_rows
+
