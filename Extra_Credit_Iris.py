@@ -108,3 +108,22 @@ def write_history(history: Sequence[Tuple[List[int], float]]) -> None:
                 ]
             )
             previous_set = feature_set
+
+
+def svg_polyline_points(width: int, height: int, accuracies: Sequence[float]) -> str:
+    left = 70
+    right = width - 40
+    top = 30
+    bottom = height - 70
+    min_accuracy = min(accuracies)
+    max_accuracy = max(accuracies)
+    span = max(max_accuracy - min_accuracy, 0.02)
+
+    points = []
+    for index, accuracy in enumerate(accuracies):
+        x = left + index * (right - left) / max(1, len(accuracies) - 1)
+        y = bottom - ((accuracy - min_accuracy) / span) * (bottom - top)
+        points.append((x, y))
+
+    return " ".join(f"{x:.2f},{y:.2f}" for x, y in points)
+
