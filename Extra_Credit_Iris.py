@@ -210,3 +210,5 @@ def write_plot(history: Sequence[Tuple[List[int], float]]) -> None:
     PLOT_OUTPUT.write_text(svg, encoding="ascii")
 
 
+def quoted_feature_list(features: Iterable[int]) -> str:
+    return ", ".join(feature_name(feature) for feature in features)
