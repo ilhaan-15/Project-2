@@ -249,3 +249,34 @@ For this problem, forward search behaves exactly like the course intuition predi
 
     REPORT_OUTPUT.write_text(report, encoding="ascii")
 
+
+def main() -> None:
+    labels, rows = load_raw_iris()
+    normalized_rows = z_normalize(rows)
+
+    write_assignment_dataset(labels, normalized_rows)
+    write_feature_map()
+
+    saved_labels, saved_rows = load_space_delimited_dataset(NORMALIZED_DATA)
+    evaluator = NearestNeighborEvaluator(saved_labels, saved_rows)
+
+    buffer = io.StringIO()
+    with redirect_stdout(buffer):
+        best_features, best_accuracy, history = run_forward_selection(evaluator)
+
+    TRACE_OUTPUT.write_text(buffer.getvalue(), encoding="ascii")
+    write_history(history)
+    write_plot(history)
+    write_report(best_features, best_accuracy, history)
+
+    print(f"Normalized dataset written to {NORMALIZED_DATA.name}")
+    print(f"Feature map written to {FEATURE_MAP.name}")
+    print(f"Forward trace written to {TRACE_OUTPUT.name}")
+    print(f"History written to {HISTORY_OUTPUT.name}")
+    print(f"Plot written to {PLOT_OUTPUT.name}")
+    print(f"Report written to {REPORT_OUTPUT.name}")
+
+
+if __name__ == "__main__":
+    main()
+
