@@ -144,3 +144,69 @@ def point_coordinates(width: int, height: int, accuracies: Sequence[float]) -> L
     return points
 
 
+def write_plot(history: Sequence[Tuple[List[int], float]]) -> None:
+    width = 900
+    height = 520
+    accuracies = [accuracy for _features, accuracy in history]
+    points = point_coordinates(width, height, accuracies)
+    polyline = svg_polyline_points(width, height, accuracies)
+
+    left = 70
+    right = width - 40
+    top = 30
+    bottom = height - 70
+    min_accuracy = min(accuracies)
+    max_accuracy = max(accuracies)
+
+    y_ticks = 5
+    tick_lines = []
+    tick_labels = []
+    for tick in range(y_ticks):
+        ratio = tick / (y_ticks - 1)
+        y = bottom - ratio * (bottom - top)
+        value = min_accuracy + ratio * (max_accuracy - min_accuracy)
+        tick_lines.append(
+            f'<line x1="{left}" y1="{y:.2f}" x2="{right}" y2="{y:.2f}" stroke="#d8d3c8" stroke-width="1"/>'
+        )
+        tick_labels.append(
+            f'<text x="{left - 10}" y="{y + 4:.2f}" text-anchor="end" font-size="12" fill="#5e574d">{value * 100:.1f}%</text>'
+        )
+
+    x_labels = []
+    point_labels = []
+    previous_set: List[int] = []
+    for step, ((feature_set, accuracy), (x, y)) in enumerate(zip(history, points), start=1):
+        x_labels.append(
+            f'<text x="{x:.2f}" y="{bottom + 24}" text-anchor="middle" font-size="12" fill="#5e574d">{step}</text>'
+        )
+        new_feature = next(feature for feature in feature_set if feature not in previous_set)
+        point_labels.append(
+            f'<text x="{x:.2f}" y="{y - 12:.2f}" text-anchor="middle" font-size="12" fill="#1b4d3e">+{new_feature}: {feature_name(new_feature)}</text>'
+        )
+        previous_set = feature_set
+
+    circles = "\n".join(
+        f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" fill="#1b4d3e"/>'
+        for x, y in points
+    )
+
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
+  <rect width="100%" height="100%" fill="#f8f4ea"/>
+  <text x="40" y="28" font-size="24" font-family="Georgia, serif" fill="#1f1b18">Forward Selection on Normalized UCI Iris Data</text>
+  <text x="40" y="52" font-size="14" font-family="Georgia, serif" fill="#5e574d">Each point shows the best subset after that search level, labeled by the newly added feature.</text>
+  <line x1="{left}" y1="{top}" x2="{left}" y2="{bottom}" stroke="#2f2a24" stroke-width="2"/>
+  <line x1="{left}" y1="{bottom}" x2="{right}" y2="{bottom}" stroke="#2f2a24" stroke-width="2"/>
+  {"".join(tick_lines)}
+  {"".join(tick_labels)}
+  {"".join(x_labels)}
+  <polyline fill="none" stroke="#c4632f" stroke-width="3" points="{polyline}"/>
+  {circles}
+  {"".join(point_labels)}
+  <text x="{(left + right) / 2:.2f}" y="{height - 20}" text-anchor="middle" font-size="14" fill="#2f2a24">Search level</text>
+  <text x="24" y="{(top + bottom) / 2:.2f}" text-anchor="middle" font-size="14" fill="#2f2a24" transform="rotate(-90 24 {(top + bottom) / 2:.2f})">Accuracy</text>
+</svg>
+"""
+
+    PLOT_OUTPUT.write_text(svg, encoding="ascii")
+
+
