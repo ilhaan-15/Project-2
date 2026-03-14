@@ -7,6 +7,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Dict, Iterable, List, Sequence, Tuple
 
+import numpy as np
+
 Dataset = Tuple[List[float], List[List[float]]]
 
 def load_space_delimited_dataset(path: str | Path) -> Dataset:
@@ -47,6 +49,8 @@ class NearestNeighborEvaluator:
         self.instance_count = len(self.rows)
         self.feature_count = len(self.rows[0])
         self._cache: Dict[Tuple[int, ...], float] = {}
+        self._np_data = np.array(self.rows, dtype=np.float64)
+        self._np_labels = np.array(self.labels, dtype=np.float64)
 
     def accuracy_for(self, features: Sequence[int]) -> float:
         key = tuple(sorted(features))
@@ -59,48 +63,35 @@ class NearestNeighborEvaluator:
             self._cache[key] = accuracy
             return accuracy
 
-        feature_offsets = [feature - 1 for feature in features]
+        col_indices = [f - 1 for f in features]
+        data = self._np_data[:, col_indices]
+        labels = self._np_labels
+        n = self.instance_count
         correct = 0
-        labels = self.labels
-        rows = self.rows
-        instance_count = self.instance_count
 
-        for test_index in range(instance_count):
-            test_row = rows[test_index]
-            nearest_label = None
-            nearest_distance = float("inf")
-
-            for train_index in range(instance_count):
-                if train_index == test_index:
-                    continue
-
-                train_row = rows[train_index]
-                distance = 0.0
-
-                for feature_offset in feature_offsets:
-                    delta = test_row[feature_offset] - train_row[feature_offset]
-                    distance += delta * delta
-
-                if distance < nearest_distance:
-                    nearest_distance = distance
-                    nearest_label = labels[train_index]
-
-            if nearest_label == labels[test_index]:
+        for i in range(n):
+            diff = data - data[i]
+            dists = np.einsum("ij,ij->i", diff, diff)
+            dists[i] = np.inf
+            nearest = np.argmin(dists)
+            if labels[nearest] == labels[i]:
                 correct += 1
 
-        accuracy = correct / instance_count
+        accuracy = correct / n
         self._cache[key] = accuracy
         return accuracy
 
 def print_dataset_summary(evaluator: NearestNeighborEvaluator) -> None:
-
     print(
         f"This dataset has {evaluator.feature_count} features "
         f"(not including the class attribute), with {evaluator.instance_count} instances.\n"
-)
+    )
 
 
-def run_forward_selection(evaluator: NearestNeighborEvaluator) -> Tuple[List[int], float, List[Tuple[List[int], float]]]:
+def run_forward_selection(
+    evaluator: NearestNeighborEvaluator,
+    trace: str = "full",
+) -> Tuple[List[int], float, List[Tuple[List[int], float]]]:
     all_features = list(range(1, evaluator.feature_count + 1))
     all_features_accuracy = evaluator.accuracy_for(all_features)
 
@@ -115,6 +106,7 @@ def run_forward_selection(evaluator: NearestNeighborEvaluator) -> Tuple[List[int
     best_overall_features: List[int] = []
     best_overall_accuracy = 0.0
     history: List[Tuple[List[int], float]] = []
+    trace_candidates = trace == "full"
 
     for _level in range(evaluator.feature_count):
         best_level_feature = None
@@ -127,10 +119,11 @@ def run_forward_selection(evaluator: NearestNeighborEvaluator) -> Tuple[List[int
 
             candidate_features = current_features + [candidate]
             candidate_accuracy = evaluator.accuracy_for(candidate_features)
-            print(
-                f"   Using feature(s) {format_feature_set(candidate_features)} "
-                f"accuracy is {format_accuracy_percent(candidate_accuracy)}"
-            )
+            if trace_candidates:
+                print(
+                    f"   Using feature(s) {format_feature_set(candidate_features)} "
+                    f"accuracy is {format_accuracy_percent(candidate_accuracy)}"
+                )
 
             if candidate_accuracy > best_level_accuracy:
                 best_level_accuracy = candidate_accuracy
@@ -159,7 +152,11 @@ def run_forward_selection(evaluator: NearestNeighborEvaluator) -> Tuple[List[int
 
     return best_overall_features, best_overall_accuracy, history
 
-def run_backward_elimination(evaluator: NearestNeighborEvaluator) -> Tuple[List[int], float, List[Tuple[List[int], float]]]:
+
+def run_backward_elimination(
+    evaluator: NearestNeighborEvaluator,
+    trace: str = "full",
+) -> Tuple[List[int], float, List[Tuple[List[int], float]]]:
     current_features = list(range(1, evaluator.feature_count + 1))
     starting_accuracy = evaluator.accuracy_for(current_features)
 
@@ -173,6 +170,7 @@ def run_backward_elimination(evaluator: NearestNeighborEvaluator) -> Tuple[List[
     best_overall_features = current_features[:]
     best_overall_accuracy = starting_accuracy
     history: List[Tuple[List[int], float]] = [(current_features[:], starting_accuracy)]
+    trace_candidates = trace == "full"
 
     while len(current_features) > 1:
         best_level_features: List[int] = []
@@ -181,10 +179,11 @@ def run_backward_elimination(evaluator: NearestNeighborEvaluator) -> Tuple[List[
         for candidate in current_features:
             candidate_features = [feature for feature in current_features if feature != candidate]
             candidate_accuracy = evaluator.accuracy_for(candidate_features)
-            print(
-                f"   Using feature(s) {format_feature_set(candidate_features)} "
-                f"accuracy is {format_accuracy_percent(candidate_accuracy)}"
-            )
+            if trace_candidates:
+                print(
+                    f"   Using feature(s) {format_feature_set(candidate_features)} "
+                    f"accuracy is {format_accuracy_percent(candidate_accuracy)}"
+                )
 
             if candidate_accuracy > best_level_accuracy:
                 best_level_accuracy = candidate_accuracy
@@ -249,6 +248,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Search algorithm to run. Omit to use interactive mode.",
     )
     parser.add_argument(
+        "--trace",
+        choices=["full", "level"],
+        default="full",
+        help="Trace output verbosity. 'full' prints every candidate; 'level' prints only per-level best + final.",
+    )
+    parser.add_argument(
         "--evaluate",
         nargs="+",
         type=int,
@@ -272,18 +277,12 @@ def main() -> None:
         print_dataset_summary(evaluator)
 
         if args.algorithm == "forward":
-            run_forward_selection(evaluator)
+            run_forward_selection(evaluator, trace=args.trace)
         else:
-            run_backward_elimination(evaluator)
+            run_backward_elimination(evaluator, trace=args.trace)
         return
 
     interactive_main()
 
 if __name__ == "__main__":
     main()
-
-
-
-
-
-
