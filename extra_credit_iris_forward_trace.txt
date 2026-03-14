@@ -1,0 +1,27 @@
+Running nearest neighbor with all 4 features, using "leaving-one-out" evaluation, I get an accuracy of 94.7%
+
+Beginning search.
+
+   Using feature(s) {1} accuracy is 58.0%
+   Using feature(s) {2} accuracy is 48.0%
+   Using feature(s) {3} accuracy is 88.0%
+   Using feature(s) {4} accuracy is 88.0%
+Feature set {3} was best, accuracy is 88.0%
+
+   Using feature(s) {3,1} accuracy is 92.0%
+   Using feature(s) {3,2} accuracy is 90.0%
+   Using feature(s) {3,4} accuracy is 96.7%
+Feature set {3,4} was best, accuracy is 96.7%
+
+   Using feature(s) {3,4,1} accuracy is 94.7%
+   Using feature(s) {3,4,2} accuracy is 93.3%
+
+(Warning, Accuracy has decreased! Continuing search in case of local maxima)
+Feature set {3,4,1} was best, accuracy is 94.7%
+
+   Using feature(s) {3,4,1,2} accuracy is 94.7%
+
+(Warning, Accuracy has decreased! Continuing search in case of local maxima)
+Feature set {3,4,1,2} was best, accuracy is 94.7%
+
+Finished search!! The best feature subset is {3,4}, which has an accuracy of 96.7%

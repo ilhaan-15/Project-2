@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+  <rect width="100%" height="100%" fill="#f8f4ea"/>
+  <text x="40" y="28" font-size="24" font-family="Georgia, serif" fill="#1f1b18">Forward Selection on Normalized UCI Iris Data</text>
+  <text x="40" y="52" font-size="14" font-family="Georgia, serif" fill="#5e574d">Each point shows the best subset after that search level, labeled by the newly added feature.</text>
+  <line x1="70" y1="30" x2="70" y2="450" stroke="#2f2a24" stroke-width="2"/>
+  <line x1="70" y1="450" x2="860" y2="450" stroke="#2f2a24" stroke-width="2"/>
+  <line x1="70" y1="450.00" x2="860" y2="450.00" stroke="#d8d3c8" stroke-width="1"/><line x1="70" y1="345.00" x2="860" y2="345.00" stroke="#d8d3c8" stroke-width="1"/><line x1="70" y1="240.00" x2="860" y2="240.00" stroke="#d8d3c8" stroke-width="1"/><line x1="70" y1="135.00" x2="860" y2="135.00" stroke="#d8d3c8" stroke-width="1"/><line x1="70" y1="30.00" x2="860" y2="30.00" stroke="#d8d3c8" stroke-width="1"/>
+  <text x="60" y="454.00" text-anchor="end" font-size="12" fill="#5e574d">88.0%</text><text x="60" y="349.00" text-anchor="end" font-size="12" fill="#5e574d">90.2%</text><text x="60" y="244.00" text-anchor="end" font-size="12" fill="#5e574d">92.3%</text><text x="60" y="139.00" text-anchor="end" font-size="12" fill="#5e574d">94.5%</text><text x="60" y="34.00" text-anchor="end" font-size="12" fill="#5e574d">96.7%</text>
+  <text x="70.00" y="474" text-anchor="middle" font-size="12" fill="#5e574d">1</text><text x="333.33" y="474" text-anchor="middle" font-size="12" fill="#5e574d">2</text><text x="596.67" y="474" text-anchor="middle" font-size="12" fill="#5e574d">3</text><text x="860.00" y="474" text-anchor="middle" font-size="12" fill="#5e574d">4</text>
+  <polyline fill="none" stroke="#c4632f" stroke-width="3" points="70.00,450.00 333.33,30.00 596.67,126.92 860.00,126.92"/>
+  <circle cx="70.00" cy="450.00" r="5" fill="#1b4d3e"/>
+<circle cx="333.33" cy="30.00" r="5" fill="#1b4d3e"/>
+<circle cx="596.67" cy="126.92" r="5" fill="#1b4d3e"/>
+<circle cx="860.00" cy="126.92" r="5" fill="#1b4d3e"/>
+  <text x="70.00" y="438.00" text-anchor="middle" font-size="12" fill="#1b4d3e">+3: petal length</text><text x="333.33" y="18.00" text-anchor="middle" font-size="12" fill="#1b4d3e">+4: petal width</text><text x="596.67" y="114.92" text-anchor="middle" font-size="12" fill="#1b4d3e">+1: sepal length</text><text x="860.00" y="114.92" text-anchor="middle" font-size="12" fill="#1b4d3e">+2: sepal width</text>
+  <text x="465.00" y="500" text-anchor="middle" font-size="14" fill="#2f2a24">Search level</text>
+  <text x="24" y="240.00" text-anchor="middle" font-size="14" fill="#2f2a24" transform="rotate(-90 24 240.00)">Accuracy</text>
+</svg>

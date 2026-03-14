@@ -10,7 +10,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Iterable, List, Sequence, Tuple
 
-from feature_selection import (
+from Feature_Selection import (
     NearestNeighborEvaluator,
     load_space_delimited_dataset,
     run_forward_selection,
